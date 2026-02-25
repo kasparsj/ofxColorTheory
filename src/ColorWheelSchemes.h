@@ -69,6 +69,9 @@ namespace ofxColorTheory {
             if (rule == ColorRule::RANDOM) {
                 return random();
             }
+            if ((size_t)rule >= SCHEMES.size()) {
+                return nullptr;
+            }
             return SCHEMES[((int) rule)];
         }
         

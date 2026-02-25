@@ -1,2 +1,4 @@
 example/bin/data
 example/bin/exampleDebug.app
+tests/color_theory_tests
+examples/cpp_only/cpp_only_example

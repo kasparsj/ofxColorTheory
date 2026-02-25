@@ -3,36 +3,31 @@
 #include "../ColorWheelScheme.h"
 
 namespace ofxColorTheory {
- 
-    template<typename T>
-    class SplitComplementary_ : public ColorWheelScheme_<T> {
-        
-    public:
-        SplitComplementary_() : ColorWheelScheme_<T>() {
-            
-        }
-        SplitComplementary_(T primaryColor) : ColorWheelScheme_<T>(primaryColor) {
-            generate();
-        }
-        
-    protected:
-        std::vector<T>& generate() {
-            this->colors.push_back(this->primaryColor);
-            float limit = T::limit();
-            float bri = this->primaryColor.getBrightness()/limit;
-            
-            T c1 = ColorUtil::rybRotate(this->primaryColor, 150);
-            T c2 = ColorUtil::rybRotate(this->primaryColor, 210);
-            
-            c1.setBrightness((bri+.1f)*limit);
-            c2.setBrightness((bri+.1f)*limit);
-            
-            this->colors.push_back(c1);
-            this->colors.push_back(c2);
-            
-            return this->colors;
-        }
-        
-    };
-    
-}
+
+template<typename T>
+class SplitComplementary_ : public ColorWheelScheme_<T> {
+public:
+    SplitComplementary_() : ColorWheelScheme_<T>() {}
+
+    explicit SplitComplementary_(const T& primaryColor) : ColorWheelScheme_<T>(primaryColor) {
+        this->regenerate();
+    }
+
+    void generate() override {
+        const float limit = this->limit();
+        const float bri = this->primaryColor.getBrightness() / limit;
+
+        this->colors.push_back(this->primaryColor);
+
+        T c1 = ColorUtil::rybRotate(this->primaryColor, 150.0f);
+        T c2 = ColorUtil::rybRotate(this->primaryColor, 210.0f);
+
+        c1.setBrightness(this->clampChannel((bri + 0.1f) * limit));
+        c2.setBrightness(this->clampChannel((bri + 0.1f) * limit));
+
+        this->colors.push_back(c1);
+        this->colors.push_back(c2);
+    }
+};
+
+}  // namespace ofxColorTheory

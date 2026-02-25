@@ -1,100 +1,173 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <memory>
+#include <optional>
+#include <random>
+#include <string>
+#include <string_view>
+
 #include "ColorWheelScheme.h"
 #include "Rules/Analogous.h"
 #include "Rules/Complementary.h"
 #include "Rules/Compound.h"
-#include "Rules/SplitComplementary.h"
 #include "Rules/FlippedCompound.h"
 #include "Rules/Monochrome.h"
+#include "Rules/SplitComplementary.h"
 #include "Rules/Tetrad.h"
 #include "Rules/Triad.h"
-#include <random>
-#include <map>
-#include <memory>
-#include <algorithm>
-#include <cctype>
 
 namespace ofxColorTheory {
 
-    enum class ColorRule {
-        RANDOM = -1, ANALOGOUS = 0, COMPLEMENTARY = 1, SPLIT_COMPLEMENTARY = 2, COMPOUND = 3, FLIPPED_COMPOUND = 4, MONOCHROME = 5, TRIAD = 6, TETRAD = 7
+enum class ColorRule : int {
+    Random = -1,
+    Analogous = 0,
+    Complementary = 1,
+    SplitComplementary = 2,
+    Compound = 3,
+    FlippedCompound = 4,
+    Monochrome = 5,
+    Triad = 6,
+    Tetrad = 7,
+};
+
+class BaseColorWheelSchemes {
+public:
+    inline static constexpr std::array<ColorRule, 8> RULES = {
+        ColorRule::Analogous,
+        ColorRule::Complementary,
+        ColorRule::SplitComplementary,
+        ColorRule::Compound,
+        ColorRule::FlippedCompound,
+        ColorRule::Monochrome,
+        ColorRule::Triad,
+        ColorRule::Tetrad,
     };
 
-    class BaseColorWheelSchemes {
-        public:
-            static const std::map<int, std::string> NAMES;
-        
-            static std::map<int, std::string> createColorSchemeNames() {
-                std::map<int, std::string> names;
-                names[(int) ColorRule::ANALOGOUS] = "Analogous";
-                names[(int) ColorRule::COMPLEMENTARY] = "Complementary";
-                names[(int) ColorRule::SPLIT_COMPLEMENTARY] = "SplitComplementary";
-                names[(int) ColorRule::COMPOUND] = "Compound";
-                names[(int) ColorRule::FLIPPED_COMPOUND] = "FlippedCompound";
-                names[(int) ColorRule::MONOCHROME] = "Monochrome";
-                names[(int) ColorRule::TRIAD] = "Triad";
-                names[(int) ColorRule::TETRAD] = "Tetrad";
-                return names;
-            };
+    inline static constexpr std::array<std::string_view, 8> NAMES = {
+        "Analogous",
+        "Complementary",
+        "SplitComplementary",
+        "Compound",
+        "FlippedCompound",
+        "Monochrome",
+        "Triad",
+        "Tetrad",
     };
-    
-    template<typename T>
-    class ColorWheelSchemes_ : public BaseColorWheelSchemes {
-        
-    public:
-        static const std::vector<std::shared_ptr<ColorWheelScheme_<T>>> SCHEMES;
-        
-        static std::vector<std::shared_ptr<ColorWheelScheme_<T>>> createColorSchemes() {
-            std::vector<std::shared_ptr<ColorWheelScheme_<T>>> v;
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Analogous_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Complementary_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new SplitComplementary_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Compound_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new FlippedCompound_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Monochrome_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Triad_<T>()));
-            v.push_back(std::shared_ptr<ColorWheelScheme_<T>>(new Tetrad_<T>()));
-            return v;
-        };
-        
-        static std::shared_ptr<ColorWheelScheme_<T>> random() {
-            std::random_device rd;
-            std::mt19937 gen(rd());
-            std::uniform_int_distribution<> distrib(0, SCHEMES.size() - 1);
-            return SCHEMES[distrib(gen)];
+
+    static constexpr std::size_t size() noexcept {
+        return RULES.size();
+    }
+
+    static std::optional<std::size_t> indexOf(ColorRule rule) {
+        const auto it = std::find(RULES.begin(), RULES.end(), rule);
+        if (it == RULES.end()) {
+            return std::nullopt;
         }
-        
-        static std::shared_ptr<ColorWheelScheme_<T>> get(ColorRule rule) {
-            if (rule == ColorRule::RANDOM) {
-                return random();
+        return static_cast<std::size_t>(std::distance(RULES.begin(), it));
+    }
+
+    static std::optional<ColorRule> ruleAt(std::size_t index) {
+        if (index >= RULES.size()) {
+            return std::nullopt;
+        }
+        return RULES[index];
+    }
+
+    static std::string name(ColorRule rule) {
+        const auto index = indexOf(rule);
+        if (!index) {
+            return {};
+        }
+        return std::string(NAMES[*index]);
+    }
+
+    static std::optional<ColorRule> ruleFromName(std::string_view name) {
+        const std::string lower = toLower(name);
+        if (lower == "random") {
+            return ColorRule::Random;
+        }
+        for (std::size_t i = 0; i < NAMES.size(); ++i) {
+            if (toLower(NAMES[i]) == lower) {
+                return RULES[i];
             }
-            if ((size_t)rule >= SCHEMES.size()) {
+        }
+        return std::nullopt;
+    }
+
+private:
+    static std::string toLower(std::string_view value) {
+        std::string lower(value.begin(), value.end());
+        std::transform(lower.begin(), lower.end(), lower.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return lower;
+    }
+};
+
+template<typename T>
+class ColorWheelSchemes_ : public BaseColorWheelSchemes {
+public:
+    static std::size_t count() noexcept {
+        return size();
+    }
+
+    static std::unique_ptr<ColorWheelScheme_<T>> random() {
+        static thread_local std::mt19937 gen(std::random_device{}());
+        std::uniform_int_distribution<std::size_t> distrib(0, RULES.size() - 1);
+        return make(RULES[distrib(gen)]);
+    }
+
+    static std::unique_ptr<ColorWheelScheme_<T>> make(ColorRule rule) {
+        switch (rule) {
+            case ColorRule::Random:
+                return random();
+            case ColorRule::Analogous:
+                return std::make_unique<Analogous_<T>>();
+            case ColorRule::Complementary:
+                return std::make_unique<Complementary_<T>>();
+            case ColorRule::SplitComplementary:
+                return std::make_unique<SplitComplementary_<T>>();
+            case ColorRule::Compound:
+                return std::make_unique<Compound_<T>>();
+            case ColorRule::FlippedCompound:
+                return std::make_unique<FlippedCompound_<T>>();
+            case ColorRule::Monochrome:
+                return std::make_unique<Monochrome_<T>>();
+            case ColorRule::Triad:
+                return std::make_unique<Triad_<T>>();
+            case ColorRule::Tetrad:
+                return std::make_unique<Tetrad_<T>>();
+            default:
                 return nullptr;
-            }
-            return SCHEMES[((int) rule)];
         }
-        
-        static std::shared_ptr<ColorWheelScheme_<T>> get(std::string name) {
-            std::string lower = toLower(name);
-            if (lower == "random") {
-                return random();
-            }
-            for (std::map<int, std::string>::const_iterator it=NAMES.begin(); it!=NAMES.end(); ++it) {
-                std::string l = toLower(it->second);
-                if (lower == l) {
-                    return SCHEMES[it->first];
-                }
-            }
-            return NULL;
+    }
+
+    static std::unique_ptr<ColorWheelScheme_<T>> make(std::size_t index) {
+        const auto rule = ruleAt(index);
+        if (!rule) {
+            return nullptr;
         }
-        
-    private:
-        static std::string toLower(std::string str) {
-            transform(str.begin(), str.end(), str.begin(), [](unsigned char c){ return std::tolower(c); });
-            return str;
+        return make(*rule);
+    }
+
+    static std::unique_ptr<ColorWheelScheme_<T>> make(const std::string& name) {
+        const auto rule = ruleFromName(name);
+        if (!rule) {
+            return nullptr;
         }
-        
-    };
-    
-}
+        return make(*rule);
+    }
+
+    // Backward compatible aliases.
+    static std::unique_ptr<ColorWheelScheme_<T>> get(ColorRule rule) {
+        return make(rule);
+    }
+
+    static std::unique_ptr<ColorWheelScheme_<T>> get(const std::string& name) {
+        return make(name);
+    }
+};
+
+}  // namespace ofxColorTheory

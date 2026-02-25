@@ -4,37 +4,32 @@
 
 namespace ofxColorTheory {
 
-    template<typename T>
-    class Triad_ : public ColorWheelScheme_<T> {
-        
-    public:
-        Triad_(float angle = 90) : angle(angle), ColorWheelScheme_<T>() {
-            
-        }
-        Triad_(T primaryColor, float angle = 90) : angle(angle), ColorWheelScheme_<T>(primaryColor) {
-            generate();
-        }
-        
-    protected:
-        std::vector<T>& generate() {
-            this->colors.push_back(this->primaryColor);
-            float limit = T::limit();
-            float bri = this->primaryColor.getBrightness()/limit;
-            
-            T c1 = ColorUtil::rybRotate(this->primaryColor, angle);
-            c1.setBrightness((bri+.1f)*limit);
-            this->colors.push_back(c1);
-            
-            T c2 = ColorUtil::rybRotate(this->primaryColor, -angle);
-            c2.setBrightness((bri+.1f)*limit);
-            this->colors.push_back(c2);
-            
-            return this->colors;
-        }
-        
-    private:
-        float angle;
-        
-    };
-    
-}
+template<typename T>
+class Triad_ : public ColorWheelScheme_<T> {
+public:
+    explicit Triad_(float angle = 90.0f) : ColorWheelScheme_<T>(), angle(angle) {}
+
+    Triad_(const T& primaryColor, float angle = 90.0f) : ColorWheelScheme_<T>(primaryColor), angle(angle) {
+        this->regenerate();
+    }
+
+    void generate() override {
+        const float limit = this->limit();
+        const float bri = this->primaryColor.getBrightness() / limit;
+
+        this->colors.push_back(this->primaryColor);
+
+        T c1 = ColorUtil::rybRotate(this->primaryColor, angle);
+        c1.setBrightness(this->clampChannel((bri + 0.1f) * limit));
+        this->colors.push_back(c1);
+
+        T c2 = ColorUtil::rybRotate(this->primaryColor, -angle);
+        c2.setBrightness(this->clampChannel((bri + 0.1f) * limit));
+        this->colors.push_back(c2);
+    }
+
+private:
+    float angle;
+};
+
+}  // namespace ofxColorTheory

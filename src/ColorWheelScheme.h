@@ -3,39 +3,46 @@
 #include "ColorScheme.h"
 
 namespace ofxColorTheory {
-    
-    template<typename T>
-    class ColorWheelScheme_ : public ColorScheme_<T> {
-        
-    public:
-        ColorWheelScheme_() {
-            
+
+template<typename T>
+class ColorWheelScheme_ : public ColorScheme_<T> {
+public:
+    ColorWheelScheme_() = default;
+    explicit ColorWheelScheme_(const T& primaryColorValue) : primaryColor(primaryColorValue) {}
+    ~ColorWheelScheme_() override = default;
+
+    const T& getPrimaryColor() const noexcept {
+        return primaryColor;
+    }
+
+    void setPrimaryColor(const T& value) {
+        primaryColor = value;
+    }
+
+    static float wrap(float x, float min, float threshold, float plus) {
+        if (x - min < threshold) {
+            return x + plus;
         }
-        ColorWheelScheme_(T primaryColor) : primaryColor(primaryColor) {
-            
-        }
-        T getPrimaryColor() {
-            return primaryColor;
-        }
-        void setPrimaryColor(T value) {
-            primaryColor = value;
-        }
-        static float wrap(float x, float min, float threshold, float plus) {
-            if (x - min < threshold) {
-                return x + plus;
-            } else {
-                return x - min;
-            }
-        }
-        virtual std::vector<T>& generate() = 0;
-        std::vector<T>& regenerate() {
-            this->colors.clear();
-            return generate();
-        }
-        
-    protected:
-        T primaryColor;
-        
-    };
-    
-}
+        return x - min;
+    }
+
+    virtual void generate() = 0;
+
+    void regenerate() {
+        this->colors.clear();
+        generate();
+    }
+
+protected:
+    float limit() const {
+        return ColorUtil::channelLimit<T>();
+    }
+
+    float clampChannel(float value) const {
+        return ColorUtil::clampChannel<T>(value);
+    }
+
+    T primaryColor{};
+};
+
+}  // namespace ofxColorTheory

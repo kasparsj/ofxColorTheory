@@ -1,42 +1,45 @@
 #pragma once
 
+#include <memory>
+#include <vector>
+
+#include "ColorWheelSchemes.h"
 #include "ofMain.h"
-#include "ColorWheelScheme.h"
 #include "ofxGui.h"
 
-using namespace ofxColorTheory;
-using namespace std;
+class ofApp : public ofBaseApp {
+public:
+    void setup() override;
+    void update() override;
+    void draw() override;
 
-class ofApp : public ofBaseApp{
-    
-	public:
-		void setup();
-		void update();
-		void draw();
+    void keyPressed(int key) override;
+    void keyReleased(int key) override;
+    void mouseMoved(int x, int y) override;
+    void mouseDragged(int x, int y, int button) override;
+    void mousePressed(int x, int y, int button) override;
+    void mouseReleased(int x, int y, int button) override;
+    void mouseEntered(int x, int y) override;
+    void mouseExited(int x, int y) override;
+    void windowResized(int w, int h) override;
+    void dragEvent(ofDragInfo dragInfo) override;
+    void gotMessage(ofMessage msg) override;
 
-		void keyPressed(int key);
-		void keyReleased(int key);
-		void mouseMoved(int x, int y );
-		void mouseDragged(int x, int y, int button);
-		void mousePressed(int x, int y, int button);
-		void mouseReleased(int x, int y, int button);
-		void mouseEntered(int x, int y);
-		void mouseExited(int x, int y);
-		void windowResized(int w, int h);
-		void dragEvent(ofDragInfo dragInfo);
-		void gotMessage(ofMessage msg);
-    
-    shared_ptr<ColorWheelScheme_<ofColor>> scheme;
-    vector<ofColor> colors;
-    
+private:
+    void rebuildPalette();
+
+    std::unique_ptr<ofxColorTheory::ColorWheelScheme_<ofColor>> scheme;
+    std::vector<ofColor> colors;
+
     ofxPanel panel;
     ofParameterGroup group;
     ofParameter<ofColor> primaryColor;
     ofParameter<int> colorScheme;
-    ofReadOnlyParameter<string, ofApp> colorSchemeName;
+    ofReadOnlyParameter<std::string, ofApp> colorSchemeName;
     ofParameter<int> colorSpace;
-    ofReadOnlyParameter<string, ofApp> colorSpaceName;
+    ofReadOnlyParameter<std::string, ofApp> colorSpaceName;
     ofParameter<int> numColors;
-		
-    std::vector<string> colorSpaces = {"RGB", "HSB", "CIELCh"};
+
+    int activeSchemeIndex = -1;
+    std::vector<std::string> colorSpaces = {"RGB", "HSB", "CIELCh"};
 };

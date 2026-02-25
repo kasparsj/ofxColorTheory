@@ -1,5 +1,7 @@
 # ofxColorTheory
 
+![](ofxColorTheory.gif)
+
 `ofxColorTheory` started as an openFrameworks addon, but the core library is generic C++ and can be used without openFrameworks.
 
 ## What It Does
@@ -37,7 +39,7 @@ Your color type must provide:
 - `static T fromHsb(float hue, float sat, float bri)`
 - `T& lerp(const T& other, float amt)`
 
-A complete reference implementation is in [tests/color_theory_tests.cpp](/Users/kasparsj/Work2/openframeworks/addons/ofxColorTheory/tests/color_theory_tests.cpp).
+A complete reference implementation is in [tests/color_theory_tests.cpp](tests/color_theory_tests.cpp).
 
 ### Minimal Usage
 
@@ -57,7 +59,7 @@ int main() {
 
 A full standalone example (custom color type + palette generation + console output) is available at:
 
-[examples/cpp_only/main.cpp](/Users/kasparsj/Work2/openframeworks/addons/ofxColorTheory/examples/cpp_only/main.cpp)
+[examples/cpp_only/main.cpp](examples/cpp_only/main.cpp)
 
 Build and run it:
 
@@ -99,5 +101,3 @@ Standalone C++ smoke tests (no openFrameworks required):
 cd tests
 make run
 ```
-
-![](ofxColorTheory.gif)

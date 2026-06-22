@@ -1,3 +1,6 @@
+#ifndef PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_RULES_TRIAD_H_
+#define PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_RULES_TRIAD_H_
+
 #pragma once
 
 #include "../ColorWheelScheme.h"
@@ -38,3 +41,5 @@ namespace ofxColorTheory {
     };
     
 }
+
+#endif  // PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_RULES_TRIAD_H_

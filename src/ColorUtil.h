@@ -1,3 +1,6 @@
+#ifndef PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_COLORUTIL_H_
+#define PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_COLORUTIL_H_
+
 #pragma once
 
 #include <vector>
@@ -381,3 +384,5 @@ namespace ofxColorTheory {
         static const int RYB_WHEEL[RYB_WHEEL_SIZE][2];
     };
 }
+
+#endif  // PACKAGES_LIGHTGRAPH_VENDOR_OFXCOLORTHEORY_SRC_COLORUTIL_H_

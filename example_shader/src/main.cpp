@@ -29,11 +29,17 @@ public:
         quad.addVertex({ 1.0f, -1.0f, 0.0f});
         quad.addVertex({-1.0f,  1.0f, 0.0f});
         quad.addVertex({ 1.0f,  1.0f, 0.0f});
-        shader.load("shaders/palette");
+        if (shader.setupShaderFromFile(GL_VERTEX_SHADER, "shaders/palette.vert") &&
+            shader.setupShaderFromFile(GL_FRAGMENT_SHADER, "shaders/palette.frag")) {
+            shader.bindDefaults();
+            shader.linkProgram();
+            // ofShader::isLoaded() does not guarantee a successful link.
+            glGetProgramiv(shader.getProgram(), GL_LINK_STATUS, &paletteProgramLinked);
+        }
     }
 
     void draw() override {
-        if (!shader.isLoaded()) {
+        if (paletteProgramLinked != GL_TRUE) {
             ofBackground(20);
             ofDrawBitmapStringHighlight("Could not load shaders/palette. See the console.", 16, 24);
             return;
@@ -51,8 +57,8 @@ public:
                                     16, 24);
     }
 
-    void keyPressed(int key) override {
-        if (key == ' ') {
+    void keyPressed(ofKeyEventArgs& event) override {
+        if (event.key == ' ' && !event.isRepeat) {
             showBands = !showBands;
         }
     }
@@ -61,6 +67,7 @@ private:
     ofShader shader;
     ofTexture palette;
     ofMesh quad;
+    GLint paletteProgramLinked = GL_FALSE;
     bool showBands = false;
 };
 

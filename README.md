@@ -93,7 +93,8 @@ as a 256 × 1 texture, and uses it to colorize an animated grayscale field.
 Press **Space** to switch between smooth blending and six crisp bands. The
 strip at the bottom shows the same palette lookup on a fixed grayscale ramp.
 
-Build and run with a desktop openFrameworks installation and OpenGL 3.2.
+Build and run with a desktop openFrameworks installation, OpenGL 3.2, and
+an openFrameworks Makefile toolchain configured for C++17 or later.
 From the addon checkout, set `OF_ROOT` to the absolute path of that installation.
 When the checkout is under `openFrameworks/addons/ofxColorTheory`, omit the
 `OF_ROOT` argument.

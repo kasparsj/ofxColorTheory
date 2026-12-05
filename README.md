@@ -86,6 +86,24 @@ scheme->regenerate();
 std::vector<ofColor> palette = scheme->interpolate(64, ofxColorTheory::ColorSpace::Lch);
 ```
 
+### Native Shader Example
+
+[example_shader](example_shader/) generates a Triad palette in C++, uploads it
+as a 256 × 1 texture, and uses it to colorize an animated grayscale field.
+Press **Space** to switch between smooth blending and six crisp bands. The
+strip at the bottom shows the same palette lookup on a fixed grayscale ramp.
+
+Build and run with a desktop openFrameworks installation, OpenGL 3.2, and
+an openFrameworks Makefile toolchain configured for C++17 or later.
+From the addon checkout, set `OF_ROOT` to the absolute path of that installation.
+When the checkout is under `openFrameworks/addons/ofxColorTheory`, omit the
+`OF_ROOT` argument.
+
+```bash
+make -C example_shader OF_ROOT=/path/to/openFrameworks Release
+make -C example_shader OF_ROOT=/path/to/openFrameworks RunRelease
+```
+
 ## API Notes
 
 - Factory returns fresh instances (`std::unique_ptr`) to avoid shared mutable state.

@@ -1,4 +1,8 @@
 example/bin/data
 example/bin/exampleDebug.app
+example_shader/bin/*
+!example_shader/bin/data/
+example_shader/obj/
+example_shader/openFrameworks-Info.plist
 tests/color_theory_tests
 examples/cpp_only/cpp_only_example
